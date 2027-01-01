@@ -112,6 +112,20 @@ test("export honours scaling, maximum edge, MIME and output digests", async t =>
   assert.equal(record(result.preview).sha256, result.sha256)
   assert.equal(record(result.preview).scale_clamped, true)
 })
+test("a 1080 px landscape frame can be previewed, saved and exported within the requested edge", async t => {
+  const { save, read, path } = native(t)
+  const file = card.output
+  const made = await save("create", { ...card, width: 1080, height: 602, includeImage: true })
+  const review = record(made.preview)
+  assert.ok(Number(review.width) <= 640 && Number(review.width) >= 639)
+  const request = { file, nodeId: made.frame, maxEdge: 96 }
+  const preview = await read("preview", request)
+  assert.ok(Number(preview.width) <= 96 && Number(preview.width) >= 95)
+  const exported = await save("export", { ...request, output: "landscape.png" })
+  assert.equal(exported.sha256, preview.sha256)
+  assert.equal(png(readFileSync(path("landscape.png"))).width, preview.width)
+  assert.equal(record(exported.preview).scale_clamped, true)
+})
 
 test("a missing node cannot become an unreviewed output", async t => {
   const { handlers, path } = native(t)

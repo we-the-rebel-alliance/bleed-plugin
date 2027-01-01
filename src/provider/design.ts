@@ -46,28 +46,37 @@ function concise(value: Data) {
 }
 async function render(call: Call, mode: Renderer, input: Data, edge: number) {
   const scope = target(input)
-  const request = { ...scope, max_edge: edge, scale: input.scale ?? 1 }
-  async function frame(args: Data) {
-    const result = await call("render_png", args)
+  async function request(maxEdge: number): Promise<Data & { image: string }> {
+    const result = await call("render_png", { ...scope, max_edge: maxEdge, scale: input.scale ?? 1 })
     if (typeof result.image !== "string" || result.format !== "image/png" ||
       (mode === "cpu" ? result.renderer !== "cpu" : !["webgl2", "webgpu", "browser"].includes(String(result.renderer)))) {
       unavailable("Bleed did not return the requested renderer and image.")
     }
+    return { ...result, image: result.image }
+  }
+  async function frame(maxEdge: number) {
+    let result = await request(maxEdge)
+    // The browser can round a clamped scale up, then round the canvas up again.
+    // Discard a one-pixel overshoot and render once more with one pixel of headroom.
+    if (mode === "browser" && result.scale_clamped === true && typeof result.width === "number" &&
+      typeof result.height === "number" && Math.max(result.width, result.height) === maxEdge + 1) {
+      result = await request(maxEdge - 1)
+    }
     const bytes = Buffer.from(result.image, "base64")
     const size = png(bytes)
-    if (result.width !== size.width || result.height !== size.height || Math.max(size.width, size.height) > Number(args.max_edge)) {
-      invalid("Unexpected PNG dimensions.")
+    if (result.width !== size.width || result.height !== size.height || Math.max(size.width, size.height) > maxEdge) {
+      invalid("Unexpected PNG dimensions.", "Check the frame size and try a smaller scale or maximum edge.")
     }
     return { bytes, result, size }
   }
-  const { bytes, result } = await frame(request)
+  const { bytes, result } = await frame(edge)
   const report: Data = {
     ...plain(result, ["node_id", "page_id", "bounds", "width", "height", "scale", "scale_clamped", "warning", "renderer"]),
     sha256: digest(bytes), bytes: bytes.length, mode,
     ...(mode === "cpu" ? { typography: "Approximate. Check text with the browser renderer." } : {}),
   }
   if (input.includeImage === true) {
-    const small = bytes.length <= 48 * 1024 ? { bytes, size: png(bytes) } : await frame({ ...request, max_edge: 96 })
+    const small = bytes.length <= 48 * 1024 ? { bytes, size: png(bytes) } : await frame(96)
     report.thumbnail = { ...small.size, dataUrl: `data:image/png;base64,${small.bytes.toString("base64")}` }
   }
   return { report, bytes }

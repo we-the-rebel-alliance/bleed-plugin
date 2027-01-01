@@ -1,6 +1,6 @@
 import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
-// @we-the-rebel-alliance/bleed-plugin 0.0.1. Built by scripts/build.mjs; do not edit.
+// @we-the-rebel-alliance/bleed-plugin 0.0.2. Built by scripts/build.mjs; do not edit.
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -29500,20 +29500,26 @@ function concise(value) {
 }
 async function render(call, mode, input, edge) {
   const scope2 = target(input);
-  const request = { ...scope2, max_edge: edge, scale: input.scale ?? 1 };
-  async function frame(args) {
-    const result2 = await call("render_png", args);
+  async function request(maxEdge) {
+    const result2 = await call("render_png", { ...scope2, max_edge: maxEdge, scale: input.scale ?? 1 });
     if (typeof result2.image !== "string" || result2.format !== "image/png" || (mode === "cpu" ? result2.renderer !== "cpu" : !["webgl2", "webgpu", "browser"].includes(String(result2.renderer)))) {
       unavailable("Bleed did not return the requested renderer and image.");
     }
+    return { ...result2, image: result2.image };
+  }
+  async function frame(maxEdge) {
+    let result2 = await request(maxEdge);
+    if (mode === "browser" && result2.scale_clamped === true && typeof result2.width === "number" && typeof result2.height === "number" && Math.max(result2.width, result2.height) === maxEdge + 1) {
+      result2 = await request(maxEdge - 1);
+    }
     const bytes2 = Buffer.from(result2.image, "base64");
     const size = png(bytes2);
-    if (result2.width !== size.width || result2.height !== size.height || Math.max(size.width, size.height) > Number(args.max_edge)) {
-      invalid("Unexpected PNG dimensions.");
+    if (result2.width !== size.width || result2.height !== size.height || Math.max(size.width, size.height) > maxEdge) {
+      invalid("Unexpected PNG dimensions.", "Check the frame size and try a smaller scale or maximum edge.");
     }
     return { bytes: bytes2, result: result2, size };
   }
-  const { bytes, result } = await frame(request);
+  const { bytes, result } = await frame(edge);
   const report = {
     ...plain10(result, ["node_id", "page_id", "bounds", "width", "height", "scale", "scale_clamped", "warning", "renderer"]),
     sha256: digest(bytes),
@@ -29522,7 +29528,7 @@ async function render(call, mode, input, edge) {
     ...mode === "cpu" ? { typography: "Approximate. Check text with the browser renderer." } : {}
   };
   if (input.includeImage === true) {
-    const small = bytes.length <= 48 * 1024 ? { bytes, size: png(bytes) } : await frame({ ...request, max_edge: 96 });
+    const small = bytes.length <= 48 * 1024 ? { bytes, size: png(bytes) } : await frame(96);
     report.thumbnail = { ...small.size, dataUrl: `data:image/png;base64,${small.bytes.toString("base64")}` };
   }
   return { report, bytes };

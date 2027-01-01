@@ -7,7 +7,7 @@ import { manifest } from "../../src/manifest.ts"
 import { document, png as dimensions } from "../../src/provider/formats.ts"
 import { studio, type Data, type Studio } from "../../src/provider/runner.ts"
 import { digest, local } from "../../src/workspace.ts"
-import { createTempWorkspace, design, fake, png, run, scenarios } from "../support/handlers.ts"
+import { createTempWorkspace, design, fake, png, run, scenarios, testPng } from "../support/handlers.ts"
 
 function fixture(t: { after(fn: () => void): void }, cli: Studio = fake) {
   const ws = createTempWorkspace()
@@ -48,6 +48,70 @@ test("PNG preflight refuses a damaged, oversized or partial image", () => {
     assert.throws(() => dimensions(bad))
   }
   assert.throws(() => dimensions(png.subarray(0, -12)))
+})
+
+function browser(sequence: Data[], calls: unknown[]): Studio {
+  return {
+    ...fake,
+    async ready() { return { release: "0.1.0-alpha.14", browser: true } },
+    async session(_job, _name, mode, work) {
+      assert.equal(mode, "browser")
+      return work(async (method, args) => {
+        assert.equal(method, "render_png")
+        assert.ok(args)
+        calls.push(args.max_edge)
+        const reply = sequence.shift()
+        assert.ok(reply)
+        return { renderer: "webgl2", format: "image/png", scale_clamped: true, ...reply }
+      })
+    },
+  }
+}
+function image(width: number, height: number) {
+  return { width, height, image: testPng(width, height, 0).toString("base64") }
+}
+test("one-pixel browser rounding retries the render and its thumbnail independently", async t => {
+  const calls: unknown[] = []
+  const full = image(640, 357)
+  const small = image(96, 54)
+  const { call, path } = fixture(t, browser([image(641, 357), full, image(97, 54), small], calls))
+  const plan = await call("plan_export", { ...scenarios[2].input, maxEdge: 640, includeImage: true }) as {
+    output: { result: { preview: { width: number; height: number; thumbnail: { dataUrl: string } } } }
+  }
+  assert.deepEqual(calls, [640, 639, 96, 95])
+  const { preview } = plan.output.result
+  assert.deepEqual([preview.width, preview.height], [640, 357])
+  assert.equal(preview.thumbnail.dataUrl, `data:image/png;base64,${small.image}`)
+  await call("export", {}, plan)
+  assert.deepEqual(readFileSync(path("sample.png")), Buffer.from(full.image, "base64"))
+})
+test("portrait rounding at the minimum edge stays within the requested limit", async t => {
+  const calls: unknown[] = []
+  const { call } = fixture(t, browser([image(36, 65), image(36, 64)], calls))
+  await call("preview", { file: "sample.bleed", maxEdge: 64 })
+  assert.deepEqual(calls, [64, 63])
+})
+test("the browser discards a rounded 4097 px result before decoding and validates the replacement", async t => {
+  const calls: unknown[] = []
+  const valid = image(4096, 8)
+  const { call, path } = fixture(t, browser([image(4097, 8), valid], calls))
+  const plan = await call("plan_export", scenarios[2].input)
+  assert.deepEqual(calls, [4096, 4095])
+  await call("export", {}, plan)
+  assert.deepEqual(readFileSync(path("sample.png")), Buffer.from(valid.image, "base64"))
+})
+test("a larger overshoot, an unclamped render, repeated overflow or wrong PNG dimensions cannot be saved", async t => {
+  for (const sequence of [
+    [image(66, 36)], [{ ...image(65, 36), scale_clamped: false }],
+    [image(65, 36), image(65, 36)], [{ ...image(64, 36), width: 63 }],
+  ]) {
+    const calls: unknown[] = []
+    const expected = sequence.length
+    const { call, path } = fixture(t, browser(sequence, calls))
+    await assert.rejects(call("plan_export", { ...scenarios[2].input, maxEdge: 64 }), /Unexpected PNG dimensions/)
+    assert.equal(calls.length, expected)
+    assert.equal(existsSync(path("sample.png")), false)
+  }
 })
 test("no linked inputs, output ancestors or existing destinations", async t => {
   const { call, path, ws } = fixture(t)
