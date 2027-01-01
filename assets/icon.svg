@@ -1,4 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-label="Example plugin icon">
-  <rect width="128" height="128" rx="28" fill="#1f2937"/>
-  <path d="M36 40h56v10H36zM36 60h56v10H36zM36 80h36v10H36z" fill="#f9fafb"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Bleed plugin icon">
+  <title>Bleed plugin icon</title>
+  <rect x="4" y="4" width="248" height="248" rx="56" fill="#171526"/>
+  <path fill="#f35d8b" d="M66 54H140A51 51 0 0 1 140 156H66Z"/>
+  <path fill="#ffb167" d="M66 106H158A49 49 0 0 1 158 204H66Z"/>
+  <path fill="#fff0df" d="M66 106H191A51 51 0 0 1 140 156H66Z"/>
+  <path fill="none" stroke="#fff0df" stroke-width="8" d="M37 54H66V25M37 204H66V233"/>
 </svg>

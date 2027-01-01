@@ -1,48 +1,16 @@
 # Installation
 
-Example is an OpenCode plugin with no runtime dependency: the committed `dist/index.js` carries the contract, so an
-install builds nothing and needs no package from npm.
-
-## Install
-
-This template is the demonstration: it has no plugin of its own to install. A copy installs from its own release tag:
+Use Linux x64, Python 3.10 or later, Git, curl and an installed OpenCode host. Run the following as the host user. For accurate typography, supply the absolute path to a trusted local Chromium or Chrome headless shell. Omit `--chrome` for CPU-only use. The installer never downloads a browser.
 
 ```sh
-opencode plugin add github:we-the-rebel-alliance/<name>-plugin#v<version>
+git clone --depth 1 --branch v0.0.1 https://github.com/we-the-rebel-alliance/bleed-plugin.git
+cd bleed-plugin
+python3 scripts/install-linux.py --chrome /usr/bin/chromium
+opencode plugin add github:we-the-rebel-alliance/bleed-plugin#v0.0.1
 ```
 
-For example, a new plugin's first release uses `v0.0.1` for `0.0.1`.
+The script checks the exact [archive, executable and renderer](../reference/native-assets.md). To use an existing download add `--archive /absolute/path/Bleed-linux-x86_64.tar.gz`. The default private directory is `~/.local/share/opencode/runtimes/bleed/0.1.0-alpha.14`. For a separate install, pass a fresh absolute directory argument and set `BLEED_HOME` in the OpenCode server environment. Existing installations are left alone.
 
-The plugin targets OpenCode 2.6.7 and was not assigned a tested release in the manifest yet: `tested` stays empty
-until stock binary proof. Another release starts and reports untested status in `host.note`; only a missing required
-host API is refused, naming it, and `allowUntestedHost` is reserved and ignored.
+Reload the plugin and run `status`, then `runtime`. `browser: true` means a Chromium executable is configured. Render a test frame to confirm its system libraries, browser sandbox and graphics backend work. The upstream CLI reports `0.1.0` without the alpha suffix. The file digests establish the actual release.
 
-## From a checkout
-
-To work on the plugin, or to run it before its first tag, clone it, install the development tools, resolve the
-pinned contract or supply an exact staged dependency input, then run the gate:
-
-```sh
-git clone https://github.com/we-the-rebel-alliance/plugin-template
-cd plugin-template
-export PLUGIN_CONTRACT_STAGED_LOCK="<path/to/staged-dependency.json>"
-export PLUGIN_CONTRACT_STAGED_ASSETS="<path/to/assets>"
-node scripts/bootstrap-ci.mjs
-npm run check
-```
-
-The staged lock and assets are explicit external inputs in the shared `staged-dependency.v1` format. `bootstrap-ci.mjs`
-verifies both nonempty inputs before installing, runs `npm ci --ignore-scripts`, and extracts only the verified tarball;
-never commit the tarball, the lock or a development sample as a production pin.
-
-Then add the checkout's commit as a plugin:
-
-```sh
-opencode plugin add "github:we-the-rebel-alliance/plugin-template#<commit>"
-```
-
-## What the install carries
-
-`npm pack` ships `package.json`, `dist/index.js`, the `example` skill, `presentation.v1.json`, the icons,
-`README.md`, `LICENSE` and `NOTICE`.
-`NOTICE` carries the licence of every package inlined into the bundle.
+There is no sign-in. Installation of the OpenCode package alone registers the tools and the guide. It does not install or launch native software. See [configuration](../configuration.md).

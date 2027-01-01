@@ -1,33 +1,9 @@
-# Example
+# Bleed
 
-<p class="subtitle">
-A conforming OpenCode plugin: one MCP account mechanism, one events source and a fake provider.
-</p>
+Make an editable cover, change the title on a copy and export the final frame as a PNG. Bleed uses [Anomaly’s local design server](https://github.com/anomalyco/bleed) through MCP. You can inspect a document without opening the editor or creating an account.
 
-Example is a working OpenCode plugin on plugin-contract v2. It registers one MCP server per account alias, reads that
-alias's messages through the vendor's MCP server, lists the channels a person may confirm, and answers status and probe
-without holding a credential. It sends one message, after a preview a person confirms.
+1. [Install the plugin and runtime](getting-started/installation.md). Check `status` and `runtime` before opening a file.
+2. [Create a cover](getting-started/quick-start.md), [edit a copy](guides/editing.md) and [export it](guides/quality.md).
+3. Check [limits](reference/access.md) and [security](security.md). The [capability list](capabilities.md) comes from the manifest.
 
-The provider is a fake: every owner, channel and message is invented and deterministic, so the tests and the recorded
-conformance fixture run with no network and no sign-in. A connector replaces `src/provider/client.ts` with the vendor's
-client and keeps the handlers as they are.
-
-## Start here
-
-- [Installation](getting-started/installation.md) installs the plugin and starts OpenCode.
-- [Quick start](getting-started/quick-start.md) configures an alias and reads the first page.
-- [Read messages](guides/read-messages.md) pages the feed with a cursor.
-- [Replace the fake provider](guides/replace-the-provider.md) points the plugin at a real vendor.
-- [Connection screen and icons](guides/connection-presentation.md) shows how a host can use its own branding.
-- [Capabilities](capabilities.md) lists every method, source, action and bus event.
-
-## Requirements
-
-- OpenCode 2.6.7 is the supported target. `tested` stays empty until stock binary proof; another release starts and reports untested status in `host.note`, and `allowUntestedHost` is reserved and ignored.
-- Node 24 to build it. An install needs no build, because `dist/index.js` is committed.
-
-## What it is not
-
-Example is not a chat client and not a second account. It reads what the vendor's MCP server already holds for the
-aliases the person signed in to, and it hands back one write: `send_message`, which commits only the message
-`plan_send` previewed.
+The [source and installation script](https://github.com/we-the-rebel-alliance/bleed-plugin) are public.
