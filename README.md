@@ -40,7 +40,7 @@ Make an editable cover, change the title on a copy and export the final frame as
 ## What it does
 
 - Inspect pages, search for a layer, read its style and bounds, and run page lint.
-- Create frames with rectangles, ellipses, Inter text and local PNG images. Add a horizontal or vertical fade mask.
+- Create frames with rectangles, ellipses, Inter text and local PNG images. Add image descriptions and a horizontal or vertical fade mask.
 - Change text, colour, position, size, opacity and visibility in an editable copy.
 - Preview a page or a single node. Export a PNG up to 4096 pixels per side.
 

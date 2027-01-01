@@ -16,6 +16,8 @@ return await tools.bleed.plan_edit({
 
 `nodeId` selects the review area. `parent` places an addition inside a frame. Without a parent, the addition goes on the selected or active page. Check all affected areas. A title outside the selected area can change while the thumbnails stay identical. Give one change per ID. The plugin supports plain text. Preserve a mixed-style title in the editor.
 
-To insert a picture, add `{kind:"image",file:"photo.png",parent:frame,x:400,y:50,width:300,height:300,fade:"right"}`. A fade rasterises the placed image and adds a linear alpha mask. Omit it to keep an image fill. All coordinates are relative to the parent. Layer order runs from back to front.
+To insert a picture, add `{kind:"image",file:"photo.png",altText:"A blue radio on a desk.",parent:frame,x:400,y:50,width:300,height:300,fade:"right"}`. A fade rasterises the placed image and adds a linear alpha mask. Omit it to keep an image fill. All coordinates are relative to the parent. Layer order runs from back to front.
+
+If lint reports `image-alt`, use a change such as `{id:imageId,altText:"A blue radio on a desk."}`. Check `node.alt_text` on the reopened copy. A description can change without altering the pixels. The description stays in the design. Supply it separately when publishing the PNG.
 
 Review the before and after thumbnails and lint counts. Call `tools.bleed.edit({planId})` with the returned ID. Open the copy with `inspect` and [check the export](quality.md).

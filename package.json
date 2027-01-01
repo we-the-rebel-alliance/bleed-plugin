@@ -217,7 +217,7 @@
       {
         "id": "bleed.create",
         "title": "Create a Bleed design",
-        "description": "Create an editable frame with up to 48 layers in drawing order. Text uses Inter. Image layers need a local PNG. Review the reopened design before saving.",
+        "description": "Create an editable frame with up to 48 layers in drawing order. Text uses Inter. Image layers need a local PNG and can include altText. Review the reopened design before saving.",
         "reversible": false,
         "preview": "plan_create",
         "commit": "create",
@@ -271,6 +271,12 @@
                     "minLength": 1,
                     "maxLength": 128,
                     "title": "Layer name"
+                  },
+                  "altText": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500,
+                    "title": "Description for a placed image"
                   },
                   "x": {
                     "type": "number",
@@ -411,7 +417,7 @@
       {
         "id": "bleed.edit",
         "title": "Save an edited copy",
-        "description": "Revise existing nodes and add layers to a copy. Give changes, additions or both. Review before and after the edit. The original stays unchanged.",
+        "description": "Revise existing nodes, update altText or add layers to a copy. Give changes, additions or both. Review before and after the edit. The original stays unchanged.",
         "reversible": false,
         "preview": "plan_edit",
         "commit": "edit",
@@ -443,6 +449,12 @@
                     "minLength": 1,
                     "maxLength": 128,
                     "title": "Layer name"
+                  },
+                  "altText": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500,
+                    "title": "Replacement layer description"
                   },
                   "x": {
                     "type": "number",
@@ -538,6 +550,12 @@
                     "minLength": 1,
                     "maxLength": 128,
                     "title": "Layer name"
+                  },
+                  "altText": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500,
+                    "title": "Description for a placed image"
                   },
                   "x": {
                     "type": "number",
