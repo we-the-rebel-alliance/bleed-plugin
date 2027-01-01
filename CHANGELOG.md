@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.0.2] - 2027-01-01
+
+### Fixed
+
+- Retry a Chromium render once if Bleed rounds a scaled frame one pixel over its maximum edge. This fixes previews, thumbnails and exports for affected sizes, including 1080 × 602. The final PNG still has to fit the original limit.
+
 ## [0.0.1] - 2027-01-01
 
 ### Added

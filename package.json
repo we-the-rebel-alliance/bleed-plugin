@@ -1,6 +1,6 @@
 {
   "name": "@we-the-rebel-alliance/bleed-plugin",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "private": true,
   "description": "Local design editing, previews and PNG exports with Bleed for OpenCode",
   "license": "MIT",

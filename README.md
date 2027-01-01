@@ -61,10 +61,10 @@ Each design preview reopens the private draft and renders the saved layout. Ask 
 [Install the runtime](docs/getting-started/installation.md) once. Substitute the absolute path to your Chromium executable. Omit `--chrome` for CPU rendering.
 
 ```sh
-git clone --depth 1 --branch v0.0.1 https://github.com/we-the-rebel-alliance/bleed-plugin.git
+git clone --depth 1 --branch v0.0.2 https://github.com/we-the-rebel-alliance/bleed-plugin.git
 cd bleed-plugin
 python3 scripts/install-linux.py --chrome /usr/bin/chromium
-opencode plugin add github:we-the-rebel-alliance/bleed-plugin#v0.0.1
+opencode plugin add github:we-the-rebel-alliance/bleed-plugin#v0.0.2
 ```
 
 Ask: “Make an 800 by 450 cover that says Quiet hours in dark blue on ivory. Show the preview, save the editable cover and export the frame at double size.”

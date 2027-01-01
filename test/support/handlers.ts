@@ -23,8 +23,14 @@ function chunk(name: string, data: Buffer) {
   b.writeUInt32BE(crc32(b.subarray(4, -4)), b.length - 4)
   return b
 }
-export const png = Buffer.concat([Buffer.from("89504e470d0a1a0a", "hex"), chunk("IHDR", Buffer.from("00000040000000400802000000", "hex")),
-  chunk("IDAT", deflateSync(Buffer.alloc(64 * (64 * 3 + 1)))), chunk("IEND", Buffer.alloc(0))])
+export function testPng(width: number, height: number, level = -1) {
+  const header = Buffer.from("00000000000000000802000000", "hex")
+  header.writeUInt32BE(width, 0)
+  header.writeUInt32BE(height, 4)
+  return Buffer.concat([Buffer.from("89504e470d0a1a0a", "hex"), chunk("IHDR", header),
+    chunk("IDAT", deflateSync(Buffer.alloc(height * (width * 3 + 1)), { level })), chunk("IEND", Buffer.alloc(0))])
+}
+export const png = testPng(64, 64)
 export const fake: Studio = {
   async ready() { return { release: "0.1.0-alpha.14", browser: false } },
   async create(job) { writeFileSync(join(job.dir, "blank.bleed"), design) },
