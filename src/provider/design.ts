@@ -96,11 +96,16 @@ export async function read(job: Job, cli: Studio, method: string, input: Data) {
 
 function box(layer: Data) {
   const values = plain(layer, ["x", "y", "name", "radius", "opacity", "visible"])
+  if (layer.altText !== undefined) values.alt_text = layer.altText
   if (layer.width !== undefined) values.w = layer.width
   if (layer.height !== undefined) values.h = layer.height
   return values
 }
 function checkLayer(layer: Data, kind: unknown) {
+  if (layer.altText !== undefined) {
+    if (!layer.id && kind !== "image") invalid("Add altText when placing an image.")
+    if (typeof layer.altText !== "string" || !layer.altText.trim() || /\p{Cc}/u.test(layer.altText)) invalid("Use a non-blank, single-line layer description.")
+  }
   if (layer.radius !== undefined && kind !== "rect" && kind !== "frame") invalid("Only rectangles and frames accept a radius.")
   if (kind !== "text" && (layer.text !== undefined || layer.fontWeight !== undefined || layer.fontSize !== undefined)) invalid("Only text layers have text controls.")
   if (kind !== "image" && (layer.file || layer.fade)) invalid("Only an image layer can use a PNG or fade.")

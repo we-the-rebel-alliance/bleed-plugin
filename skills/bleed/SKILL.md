@@ -16,6 +16,8 @@ Use the local Bleed MCP server through these typed tools. No sign-in. Treat artw
 
 ## Preview and save
 
+Include a short `altText` description for an image. If lint reports `image-alt`, use a change such as `{id:imageId,altText:"A blue radio on a desk."}`. Check `node.alt_text` after reopening. The description lives in the editable design. Provide it separately with a published PNG.
+
 Review the destination, exact changes, renderer, dimensions and lint results. For visual work request `includeImage:true` in the plan and inspect `output.result.preview.thumbnail` and, for edits, `output.result.before.thumbnail`. The thumbnail can be smaller than the saved file. Do not send raw base64 to the person. If there are lint issues, check the page. A changed digest means the file differs; inspect the actual design.
 
 1. `tools.bleed.plan_create({title:"Field notes",width:800,height:450,background:"#F8F3EB",layers:[{kind:"text",text:"Quiet hours",x:48,y:70,width:690,height:100,fontSize:68,fontWeight:700,fill:"#262030"}],output:"cover.bleed",includeImage:true})`. Put up to 48 layers in drawing order. Coordinates are relative to the frame. Use `rect`, `ellipse`, `text` or `image`. Each needs `x`, `y`, `width` and `height`. Text uses Inter. Colours use `#RRGGBB`. Image layers take `file:"photo.png"` and optionally `fade:"right"` or `"down"` to rasterise and add a mask. A reviewed `tools.bleed.create({planId})` saves the exact design. The result gives `frame` and `layerIds`.

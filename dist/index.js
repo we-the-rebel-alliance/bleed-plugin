@@ -29558,11 +29558,16 @@ async function read(job, cli, method, input) {
 }
 function box(layer) {
   const values = plain10(layer, ["x", "y", "name", "radius", "opacity", "visible"]);
+  if (layer.altText !== void 0) values.alt_text = layer.altText;
   if (layer.width !== void 0) values.w = layer.width;
   if (layer.height !== void 0) values.h = layer.height;
   return values;
 }
 function checkLayer(layer, kind) {
+  if (layer.altText !== void 0) {
+    if (!layer.id && kind !== "image") invalid("Add altText when placing an image.");
+    if (typeof layer.altText !== "string" || !layer.altText.trim() || new RegExp("\\p{Cc}", "u").test(layer.altText)) invalid("Use a non-blank, single-line layer description.");
+  }
   if (layer.radius !== void 0 && kind !== "rect" && kind !== "frame") invalid("Only rectangles and frames accept a radius.");
   if (kind !== "text" && (layer.text !== void 0 || layer.fontWeight !== void 0 || layer.fontSize !== void 0)) invalid("Only text layers have text controls.");
   if (kind !== "image" && (layer.file || layer.fade)) invalid("Only an image layer can use a PNG or fade.");

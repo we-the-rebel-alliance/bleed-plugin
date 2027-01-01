@@ -140,3 +140,11 @@ test("cancelled calls leave no output", async t => {
   await assert.rejects(run(handlers, "plan_export", scenarios[2].input, { signal: AbortSignal.abort() }), /UNAVAILABLE/)
   assert.equal(existsSync(path("sample.png")), false)
 })
+
+test("image descriptions must be meaningful single lines and belong to an image on creation", async t => {
+  const { call } = fixture(t)
+  for (const altText of ["  ", "one\nsecond"]) {
+    await assert.rejects(call("plan_edit", { ...scenarios[1].input, changes: [{ id: "n_1:2", altText }] }), /INPUT_INVALID/)
+  }
+  await assert.rejects(call("plan_create", { ...scenarios[0].input, layers: [{ kind: "rect", altText: "Picture" }] }), /INPUT_INVALID/)
+})

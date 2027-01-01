@@ -68,7 +68,7 @@ test("new layers reopen in drawing order and an edited copy keeps the original i
 test("an embedded image and a rasterised fade mask survive reopening", async t => {
   const { save, read, path } = native(t)
   copyFileSync(new URL("../../assets/icon-128.png", import.meta.url), path("icon.png"))
-  const photo = { kind: "image", file: "icon.png", width: 128, height: 128, x: 330, y: 58 }
+  const photo = { kind: "image", file: "icon.png", altText: "A pink and orange letter B.", width: 128, height: 128, x: 330, y: 58 }
   const data = await save("create", { ...card, layers: [...card.layers, { ...photo, fade: "right" }, { ...photo, x: 70, y: 106, width: 96, height: 96 }] })
   const file = card.output
   const inspect = await read("inspect", { file })
@@ -80,6 +80,24 @@ test("an embedded image and a rasterised fade mask survive reopening", async t =
   assert.equal(preview.sha256, record(data.preview).sha256)
   const placed = await read("node", { file, nodeId: (data.layerIds as string[])[4] })
   assert.equal(record(placed.node).w, 96)
+  assert.equal(record(placed.node).alt_text, photo.altText)
+  assert.equal(record(image.node).alt_text, photo.altText)
+  const issues = (await read("lint", { file })).issues as Data[]
+  assert.ok(!issues.some(issue => issue.rule === "image-alt"))
+})
+
+test("editing only the description updates the reopened file without changing the pixels", async t => {
+  const { read, save, path } = native(t)
+  copyFileSync(new URL("../../assets/icon-128.png", import.meta.url), path("icon.png"))
+  const data = await save("create", { ...card, layers: [{ kind: "image", file: "icon.png", x: 0, y: 0, width: 128, height: 128 }] })
+  const [id] = data.layerIds as string[]
+  assert.ok(((await read("lint", { file: card.output })).issues as Data[]).some(issue => issue.rule === "image-alt"))
+  const file = "accessible.bleed"
+  const altText = "Overlapping pink and orange shapes form the letter B."
+  const copy = await save("edit", { file: card.output, nodeId: data.frame, changes: [{ id, altText }], output: file })
+  assert.equal(copy.pixelsChanged, false)
+  assert.equal(record((await read("node", { file, nodeId: id })).node).alt_text, altText)
+  assert.equal((await read("lint", { file })).warnings, 0)
 })
 
 test("export honours scaling, maximum edge, MIME and output digests", async t => {
