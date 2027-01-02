@@ -176,12 +176,12 @@ test("the repository check caller uses the pinned v2 workflow and enables site a
   const job = workflow.jobs["repo-check"]
   assert.equal(
     job.uses,
-    "we-the-rebel-alliance/.github/.github/workflows/reusable-repository-check-v2.yml@1d5cdcc4ce63e6419b3a53ed2f0ce13aa1f173d1",
+    "we-the-rebel-alliance/.github/.github/workflows/reusable-repository-check-v2.yml@9574e8f84a89706c8837fd6efa4919635d5bcb3a",
   )
   assert.deepEqual(job.with, {
     runner: "boxd-public",
     kind: "plugin",
-    scripts_ref: "1d5cdcc4ce63e6419b3a53ed2f0ce13aa1f173d1",
+    scripts_ref: "9574e8f84a89706c8837fd6efa4919635d5bcb3a",
     check_site_assets: true,
     check_llms: true,
   })
